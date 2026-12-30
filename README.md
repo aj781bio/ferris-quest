@@ -22,9 +22,7 @@ Requirements & Windows Notice:
     All 74 lessons work completely offline. Live compiling inside the Sandbox tab requires a local Rust install (rustc via rustup.rs), but that should become reasonably clear once you've done the first few levels. 
     Because this is an unsigned homemade executable, Windows SmartScreen may show a warning on first launch.
 
-https://buymeacoffee.com/aidanj only if you're feeling very kind and can easily afford it. 
-
-Copyright © 2026 Aidan Johnson. Independent educational project — not officially affiliated with, sponsored by, or endorsed by the Rust Foundation or the Rust Project. "Rust" and "Cargo" are trademarks of the Rust Foundation. Mascot inspired by Ferris the Crab (Karen Rustad Tölva, CC0 1.0).
+https://buymeacoffee.com/aidanj only if you're feeling very kind and can easily afford it.
 
 ---
 
