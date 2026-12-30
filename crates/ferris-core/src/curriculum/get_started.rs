@@ -1,0 +1,1096 @@
+use crate::model::{Exercise, ExerciseKind, Guidebook, Lesson, Pillar, Track};
+
+pub fn tracks() -> Vec<Track> {
+    vec![
+        book_foundations(),
+        book_ownership(),
+        book_collections_generics(),
+        book_concurrency_pointers(),
+        rust_by_example(),
+        rustlings_workout(),
+    ]
+}
+
+fn book_foundations() -> Track {
+    Track {
+        id: "book-foundations",
+        pillar: Pillar::GetStarted,
+        title: "The Book: Foundations",
+        short_title: "Foundations",
+        icon: "📘",
+        source_name: "The Rust Programming Language (Ch. 1–3)",
+        source_url: "https://doc.rust-lang.org/book/",
+        description: "Start from first principles: variables, immutability, scalar & compound types, functions, and control flow.",
+        guidebook: Guidebook {
+            summary: "Variables are immutable by default in Rust. Expressions return values (no trailing semicolon), while statements end with `;` and return `()`.",
+            key_points: &[
+                "Use `let mut x = 5;` to opt into mutability.",
+                "Shadowing (`let x = x + 1;`) creates a brand-new variable and can change its type.",
+                "Functions declare parameter and return types explicitly: `fn add(a: i32, b: i32) -> i32`.",
+                "`if`, `loop`, and blocks `{ ... }` are expressions that evaluate to values.",
+                "Compile-time constants use `const MAX: u32 = 100_000;` and always require a type annotation.",
+            ],
+            example_code: "fn main() {\n    let mut count = 0;\n    let label = loop {\n        count += 1;\n        if count == 3 {\n            break \"Liftoff!\";\n        }\n    };\n    println!(\"{label} ({count})\");\n}",
+            rustup_tip: "Run `rustup doc --book` to read The Book offline in your browser.",
+        },
+        lessons: vec![
+            Lesson {
+                id: "bf-1",
+                track_id: "book-foundations",
+                title: "Hello, Cargo & Bindings",
+                subtitle: "Entry points, let, mut & shadowing",
+                concept_note: "Every executable Rust program begins in `fn main()`. Variables created with `let` are immutable unless you add `mut`. Shadowing lets you reuse a name with a new binding—even with a different type!",
+                concept_code: Some("let x = 5;\nlet x = x * 2; // shadowing!\nlet mut y = 1;\ny += 1;        // mutation!"),
+                xp_reward: 25,
+                gem_reward: 10,
+                exercises: vec![
+                    Exercise {
+                        id: "bf-1-1",
+                        prompt: "Which keyword makes a variable binding mutable in Rust?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let ___ score = 0;\nscore += 10;",
+                            answers: &["mut"],
+                            bank: &["mut", "var", "let", "ref", "const"],
+                        },
+                        explanation: "Rust bindings are immutable by default. Adding `mut` explicitly tells readers and the compiler that the value may change.",
+                        hint: "Three letters, short for mutable.",
+                    },
+                    Exercise {
+                        id: "bf-1-2",
+                        prompt: "Arrange the tokens to print `Hello, Ferris!` from `main`.",
+                        kind: ExerciseKind::TokenOrder {
+                            instruction: "Tap chips in order to build the program:",
+                            tokens: &["println!(\"Hello, Ferris!\");", "}", "fn main() {"],
+                            correct_order: &[2, 0, 1],
+                            join_with: "\n",
+                        },
+                        explanation: "The `!` in `println!` means it is a macro invocation, not a regular function call.",
+                        hint: "Start with the function signature, then the body, then closing brace.",
+                    },
+                    Exercise {
+                        id: "bf-1-3",
+                        prompt: "How does shadowing differ from `mut`?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: Some("let spaces = \"   \";\nlet spaces = spaces.len();"),
+                            options: &[
+                                "Shadowing lets you change the variable's type while keeping it immutable afterward",
+                                "Shadowing modifies the existing memory in place",
+                                "Shadowing only works inside `unsafe` blocks",
+                                "There is no difference; both require `mut`",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "Repeating `let` creates a brand-new variable binding with the same name, allowing a type transformation from `&str` to `usize`.",
+                        hint: "Look at the type of `spaces` on line 1 vs line 2.",
+                    },
+                    Exercise {
+                        id: "bf-1-4",
+                        prompt: "A `const` item in Rust can omit its type annotation if the compiler can infer it.",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: Some("const MAX_POINTS = 100_000;"),
+                            answer: false,
+                        },
+                        explanation: "Constants (`const`) must always have an explicit type annotation, e.g. `const MAX_POINTS: u32 = 100_000;`.",
+                        hint: "Compare `let` bindings with `const` declarations.",
+                    },
+                ],
+            },
+            Lesson {
+                id: "bf-2",
+                track_id: "book-foundations",
+                title: "Data Types & Tuples",
+                subtitle: "Scalars, tuples, arrays & inference",
+                concept_note: "Rust is statically typed. Its four scalar types are integers (`i32`, `u64`, `usize`, ...), floating-point (`f64`, `f32`), booleans (`bool`), and 4-byte Unicode scalar values (`char`). Compound types are tuples (mixed types, fixed length) and arrays (same type, fixed length).",
+                concept_code: Some("let tup: (i32, f64, char) = (500, 6.4, '🦀');\nlet (x, y, z) = tup; // destructuring\nlet arr: [i32; 3] = [1, 2, 3];"),
+                xp_reward: 25,
+                gem_reward: 10,
+                exercises: vec![
+                    Exercise {
+                        id: "bf-2-1",
+                        prompt: "How large is a Rust `char` in memory?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: Some("let crab: char = '🦀';"),
+                            options: &[
+                                "4 bytes (Unicode Scalar Value)",
+                                "1 byte (ASCII only)",
+                                "2 bytes (UTF-16 code unit)",
+                                "Variable size depending on the glyph",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "A Rust `char` is always 4 bytes and represents any Unicode Scalar Value, from ASCII to emoji like `'🦀'`.",
+                        hint: "Emoji fit directly inside a single Rust `char`.",
+                    },
+                    Exercise {
+                        id: "bf-2-2",
+                        prompt: "Complete the syntax to extract the second element of the tuple `pair`.",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let pair = (10, 42);\nlet second = pair.___;",
+                            answers: &["1"],
+                            bank: &["0", "1", "2", "[1]", "second"],
+                        },
+                        explanation: "Tuple fields are accessed using dot notation and a 0-based index: `pair.0` is `10` and `pair.1` is `42`.",
+                        hint: "Tuples are 0-indexed and use dot notation.",
+                    },
+                    Exercise {
+                        id: "bf-2-3",
+                        prompt: "Spot the line with a type mismatch in this snippet.",
+                        kind: ExerciseKind::SpotTheLine {
+                            lines: &[
+                                "fn main() {",
+                                "    let nums: [u8; 3] = [1, 2, 3];",
+                                "    let flag: bool = true;",
+                                "    let bad: i32 = 3.14;",
+                                "}",
+                            ],
+                            correct_line: 3,
+                            compiler_note: "error[E0308]: mismatched types — expected `i32`, found floating-point number",
+                        },
+                        explanation: "Rust never implicitly converts floats to integers. `3.14` cannot be assigned to `i32` without an explicit cast or changing the type to `f64`.",
+                        hint: "Which value doesn't match its annotated type?",
+                    },
+                    Exercise {
+                        id: "bf-2-4",
+                        prompt: "Build an array containing five zeros using Rust's repeat syntax.",
+                        kind: ExerciseKind::TokenOrder {
+                            instruction: "Assemble the binding:",
+                            tokens: &["[0; 5];", "let zeros ="],
+                            correct_order: &[1, 0],
+                            join_with: " ",
+                        },
+                        explanation: "`[value; count]` initializes a fixed-size stack array repeating `value` `count` times.",
+                        hint: "Start with `let zeros =`.",
+                    },
+                ],
+            },
+            Lesson {
+                id: "bf-3",
+                track_id: "book-foundations",
+                title: "Functions & Control Flow",
+                subtitle: "Expressions, returns, if & loops",
+                concept_note: "In Rust, blocks are expressions: the final line *without* a semicolon is the return value. Adding a semicolon turns it into a statement evaluating to `()` (unit). `if`, `loop`, `while`, and `for` give you safe, expressive control flow.",
+                concept_code: Some("fn square(n: i32) -> i32 {\n    n * n // expression (no semicolon!)\n}"),
+                xp_reward: 30,
+                gem_reward: 12,
+                exercises: vec![
+                    Exercise {
+                        id: "bf-3-1",
+                        prompt: "Diagnose why this function fails to compile.",
+                        kind: ExerciseKind::ErrorDiagnosis {
+                            error_code: "E0308",
+                            diagnostic: "error[E0308]: mismatched types\n  --> src/main.rs:2:1\n   |\n1  | fn five() -> i32 {\n   |              --- expected `i32` because of return type\n2  |     5;\n   |     -^ help: remove this semicolon to return this value\n   |     expected `i32`, found `()`",
+                            options: &[
+                                "The trailing semicolon turns `5` into a statement returning `()`",
+                                "Functions require the `return` keyword in Rust",
+                                "`5` defaults to `u8`, not `i32`",
+                                "The function needs to be marked `pub`",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "Removing the semicolon makes `5` the tail expression, returning `i32` cleanly.",
+                        hint: "Read the compiler's `help:` line carefully!",
+                    },
+                    Exercise {
+                        id: "bf-3-2",
+                        prompt: "Which keyword lets you return a value directly from an infinite `loop`?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let result = loop {\n    ___ 42;\n};",
+                            answers: &["break"],
+                            bank: &["break", "return", "yield", "continue", "exit"],
+                        },
+                        explanation: "In Rust, `break value;` exits the enclosing `loop` and yields `value` as the value of the `loop` expression.",
+                        hint: "Not `return` — that would exit the whole function!",
+                    },
+                    Exercise {
+                        id: "bf-3-3",
+                        prompt: "Does this `if`/`else` expression compile cleanly in Rust?",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: Some("let x = if cond { 5 } else { \"five\" };"),
+                            answer: false,
+                        },
+                        explanation: "Rust must know the exact static type of `x` at compile time, so both arms of an `if`/`else` expression must evaluate to compatible (the same) type.",
+                        hint: "Compare `5` (`i32`) with `\"five\"` (`&str`).",
+                    },
+                    Exercise {
+                        id: "bf-3-4",
+                        prompt: "Order the tokens to iterate from 1 to 5 (inclusive) using a range.",
+                        kind: ExerciseKind::TokenOrder {
+                            instruction: "Assemble the for-loop header:",
+                            tokens: &["1..=5", "in", "for", "n"],
+                            correct_order: &[2, 3, 1, 0],
+                            join_with: " ",
+                        },
+                        explanation: "`1..5` is half-open (1, 2, 3, 4); `1..=5` is inclusive (1, 2, 3, 4, 5).",
+                        hint: "`for` + variable + `in` + range.",
+                    },
+                ],
+            },
+        ],
+    }
+}
+
+fn book_ownership() -> Track {
+    Track {
+        id: "book-ownership",
+        pillar: Pillar::GetStarted,
+        title: "The Book: Ownership & Types",
+        short_title: "Ownership",
+        icon: "🔐",
+        source_name: "The Rust Programming Language (Ch. 4–7)",
+        source_url: "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+        description: "Master Rust's superpower: ownership, moves, borrowing, slices, structs, enums, match, and modules.",
+        guidebook: Guidebook {
+            summary: "Every value has one owner. When the owner goes out of scope, the value is dropped. You can borrow either any number of shared references (`&T`) OR one exclusive mutable reference (`&mut T`).",
+            key_points: &[
+                "Assignment of non-`Copy` types (like `String` or `Vec`) performs a move.",
+                "Types stored entirely on the stack that implement `Copy` (like `i32`, `bool`, `f64`) are copied automatically.",
+                "Slices (`&str`, `&[T]`) borrow a contiguous view without taking ownership.",
+                "Enums can carry typed data per variant, and `match` must be exhaustive.",
+                "`if let Some(x) = opt` handles a single pattern concisely.",
+            ],
+            example_code: "enum Message {\n    Quit,\n    Move { x: i32, y: i32 },\n    Write(String),\n}\n\nfn handle(msg: &Message) {\n    match msg {\n        Message::Quit => println!(\"bye\"),\n        Message::Move { x, y } => println!(\"({x}, {y})\"),\n        Message::Write(s) => println!(\"{s}\"),\n    }\n}",
+            rustup_tip: "Ownership eliminates garbage collection AND use-after-free bugs at compile time.",
+        },
+        lessons: vec![
+            Lesson {
+                id: "bo-1",
+                track_id: "book-ownership",
+                title: "Moves & Borrowing",
+                subtitle: "Ownership rules, &T and &mut T",
+                concept_note: "When you pass a `String` by value, ownership moves into the callee so it can't be double-freed. To let another function read or mutate without taking ownership, pass a reference (`&String` or `&mut String`).",
+                concept_code: Some("let s = String::from(\"rust\");\nlet len = calc_len(&s); // borrow\nprintln!(\"{s}: {len}\"); // still valid!"),
+                xp_reward: 30,
+                gem_reward: 12,
+                exercises: vec![
+                    Exercise {
+                        id: "bo-1-1",
+                        prompt: "Diagnose this classic borrow checker error.",
+                        kind: ExerciseKind::ErrorDiagnosis {
+                            error_code: "E0382",
+                            diagnostic: "error[E0382]: borrow of moved value: `s1`\n  --> src/main.rs:4:20\n   |\n2  | let s1 = String::from(\"hello\");\n   |     -- move occurs because `s1` has type `String`\n3  | let s2 = s1;\n   |          -- value moved here\n4  | println!(\"{s1}\");\n   |            ^^^^ value borrowed here after move",
+                            options: &[
+                                "`s1` was moved into `s2`; borrow `&s1` or call `.clone()` instead",
+                                "`String` is immutable and can never be printed twice",
+                                "`println!` requires a mutable reference",
+                                "`s1` needs to be declared `static`",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "`String` does not implement `Copy`, so `let s2 = s1;` transfers ownership to `s2`, invalidating `s1`.",
+                        hint: "Look at line 3 in the diagnostic output.",
+                    },
+                    Exercise {
+                        id: "bo-1-2",
+                        prompt: "How many simultaneous mutable references (`&mut T`) may exist to the same value in the same active scope?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: None,
+                            options: &[
+                                "At most one",
+                                "Any number, as long as they're in the same thread",
+                                "Up to two",
+                                "Unlimited if the type implements `Copy`",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "Rust's aliasing XOR mutability rule prevents data races at compile time: either multiple `&T` OR a single `&mut T`.",
+                        hint: "Think about how Rust prevents data races.",
+                    },
+                    Exercise {
+                        id: "bo-1-3",
+                        prompt: "Fill in the borrow operator so `s` stays usable after calling `len_of`.",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let s = String::from(\"ferris\");\nlet n = len_of(___s);\nprintln!(\"{s} has {n} bytes\");",
+                            answers: &["&"],
+                            bank: &["&", "*", "mut", "move", "ref"],
+                        },
+                        explanation: "Passing `&s` creates a shared immutable reference, borrowing `s` without moving it.",
+                        hint: "Single symbol for creating a shared reference.",
+                    },
+                    Exercise {
+                        id: "bo-1-4",
+                        prompt: "Types like `i32`, `bool`, and `f64` implement `Copy`, so assigning them copies the bits instead of moving.",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: Some("let x = 5;\nlet y = x;\nprintln!(\"{x} {y}\");"),
+                            answer: true,
+                        },
+                        explanation: "Simple fixed-size scalar types live entirely on the stack and implement `Copy`, so `x` remains valid after `let y = x;`.",
+                        hint: "Does `i32` own heap memory?",
+                    },
+                ],
+            },
+            Lesson {
+                id: "bo-2",
+                track_id: "book-ownership",
+                title: "Structs, Methods & Slices",
+                subtitle: "impl blocks, &self & &str slices",
+                concept_note: "Structs group related named fields together. Attach behavior with `impl StructName`. Prefer `&str` over `&String` in function parameters so callers can pass either string literals or borrowed `String`s!",
+                concept_code: Some("struct Rect { w: u32, h: u32 }\nimpl Rect {\n    fn area(&self) -> u32 { self.w * self.h }\n}"),
+                xp_reward: 30,
+                gem_reward: 12,
+                exercises: vec![
+                    Exercise {
+                        id: "bo-2-1",
+                        prompt: "Arrange the tokens to define an `area` method borrowing `self` immutably.",
+                        kind: ExerciseKind::TokenOrder {
+                            instruction: "Build the method signature:",
+                            tokens: &["-> u32", "fn area(&self)"],
+                            correct_order: &[1, 0],
+                            join_with: " ",
+                        },
+                        explanation: "`&self` is shorthand for `self: &Self`, letting the method read fields without taking ownership.",
+                        hint: "Start with `fn area`.",
+                    },
+                    Exercise {
+                        id: "bo-2-2",
+                        prompt: "Why should a function usually accept `&str` instead of `&String`?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: Some("fn greet(name: &str) { println!(\"Hi {name}\"); }"),
+                            options: &[
+                                "It accepts both string literals and borrowed `String`s via deref coercion",
+                                "`&str` can be mutated directly without `mut`",
+                                "`&String` is forbidden in stable Rust",
+                                "`&str` allocates on the heap for safety",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "A string slice `&str` works with `\"world\"`, `&my_string`, and substrings like `&my_string[0..4]`.",
+                        hint: "Think about API flexibility.",
+                    },
+                    Exercise {
+                        id: "bo-2-3",
+                        prompt: "Complete the struct update syntax to copy remaining fields from `user1`.",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let user2 = User {\n    name: String::from(\"Ada\"),\n    ___user1\n};",
+                            answers: &[".."],
+                            bank: &["..", "...", "=>", "::", "&"],
+                        },
+                        explanation: "Struct update syntax uses two dots `..user1` to fill in the remaining fields from `user1` (moving non-`Copy` fields).",
+                        hint: "Two dots in Rust, not three!",
+                    },
+                ],
+            },
+            Lesson {
+                id: "bo-3",
+                track_id: "book-ownership",
+                title: "Enums, match & if let",
+                subtitle: "Algebraic data types & exhaustiveness",
+                concept_note: "Rust replaces `null` with `Option<T>` (`Some(T)` or `None`). Pattern matching with `match` forces you to handle every variant at compile time—zero forgotten edge cases!",
+                concept_code: Some("let msg = match maybe_num {\n    Some(n) => format!(\"Got {n}\"),\n    None => \"Nothing\".into(),\n};"),
+                xp_reward: 35,
+                gem_reward: 15,
+                exercises: vec![
+                    Exercise {
+                        id: "bo-3-1",
+                        prompt: "Which compiler error happens when a `match` misses an enum variant?",
+                        kind: ExerciseKind::ErrorDiagnosis {
+                            error_code: "E0004",
+                            diagnostic: "error[E0004]: non-exhaustive patterns: `None` not covered\n  --> src/main.rs:2:11\n   |\n2  |     match opt {\n   |           ^^^ pattern `None` not covered",
+                            options: &[
+                                "Add a `None => ...` arm or catch-all `_ => ...` arm",
+                                "Convert `opt` into a raw pointer",
+                                "Mark `match` as `unsafe`",
+                                "Replace `match` with a `while` loop",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "`match` in Rust is exhaustive: the compiler guarantees every possible value is accounted for.",
+                        hint: "What pattern is missing according to the error?",
+                    },
+                    Exercise {
+                        id: "bo-3-2",
+                        prompt: "Fill in the concise pattern syntax when you only care about the `Some` case.",
+                        kind: ExerciseKind::FillBlank {
+                            template: "___ Some(val) = maybe_val {\n    println!(\"{val}\");\n}",
+                            answers: &["if let"],
+                            bank: &["if let", "match", "when", "let if", "for let"],
+                        },
+                        explanation: "`if let` gives you ergonomic matching for a single variant without boilerplate `_ => ()`.",
+                        hint: "Two keywords: condition + binding.",
+                    },
+                    Exercise {
+                        id: "bo-3-3",
+                        prompt: "Spot the line that violates module privacy (items in Rust are private by default).",
+                        kind: ExerciseKind::SpotTheLine {
+                            lines: &[
+                                "mod secret {",
+                                "    fn hidden() -> i32 { 7 }",
+                                "    pub fn open() -> i32 { 42 }",
+                                "}",
+                                "fn main() { let x = secret::hidden(); }",
+                            ],
+                            correct_line: 4,
+                            compiler_note: "error[E0603]: function `hidden` is private",
+                        },
+                        explanation: "Everything in a module is private to its parent unless marked `pub`. Calling `secret::hidden()` from outside fails.",
+                        hint: "Which call tries to access a non-`pub` item?",
+                    },
+                ],
+            },
+        ],
+    }
+}
+
+fn book_collections_generics() -> Track {
+    Track {
+        id: "book-collections",
+        pillar: Pillar::GetStarted,
+        title: "The Book: Errors, Generics & Traits",
+        short_title: "Traits & Lifetimes",
+        icon: "🧬",
+        source_name: "The Rust Programming Language (Ch. 8–11)",
+        source_url: "https://doc.rust-lang.org/book/ch10-00-generics.html",
+        description: "Work with Vec/String/HashMap, propagate errors with `?`, abstract with generics & traits, annotate lifetimes, and write tests.",
+        guidebook: Guidebook {
+            summary: "Use `Result<T, E>` and the `?` operator for recoverable errors, traits for shared behavior, and lifetimes (`'a`) to tell the compiler how borrowed references relate.",
+            key_points: &[
+                "`Vec<T>`, `String`, and `HashMap<K, V>` store dynamically sized data on the heap.",
+                "`expr?` unwraps `Ok(v)` / `Some(v)` or returns `Err(e)` / `None` early.",
+                "Generics are monomorphized at compile time—zero runtime overhead!",
+                "Trait bounds (`T: Display + Clone` or `where T: Display`) constrain generic types.",
+                "Lifetime annotations never change how long values live; they only describe relationships between borrows.",
+            ],
+            example_code: "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() >= y.len() { x } else { y }\n}",
+            rustup_tip: "Run `cargo test` to execute all unit tests annotated with `#[test]`.",
+        },
+        lessons: vec![
+            Lesson {
+                id: "bc-1",
+                track_id: "book-collections",
+                title: "Collections & Error Propagation",
+                subtitle: "Vec, HashMap, Result & ?",
+                concept_note: "Rust splits errors into unrecoverable (`panic!`) and recoverable (`Result<T, E>`). The `?` operator cleanly propagates errors up the call stack while keeping the happy path readable.",
+                concept_code: Some("use std::fs;\nfn read_name() -> Result<String, std::io::Error> {\n    let s = fs::read_to_string(\"name.txt\")?;\n    Ok(s.trim().to_string())\n}"),
+                xp_reward: 35,
+                gem_reward: 15,
+                exercises: vec![
+                    Exercise {
+                        id: "bc-1-1",
+                        prompt: "Which operator propagates an `Err` early from a function returning `Result`?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let text = std::fs::read_to_string(\"data.txt\")___;",
+                            answers: &["?"],
+                            bank: &["?", "!", "unwrap", "try", "->"],
+                        },
+                        explanation: "The `?` operator unwraps `Ok(value)` or returns `Err(err.into())` from the enclosing function immediately.",
+                        hint: "A single punctuation mark.",
+                    },
+                    Exercise {
+                        id: "bc-1-2",
+                        prompt: "What does `map.entry(key).or_insert(0)` do on a `HashMap`?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: Some("let count = map.entry(word).or_insert(0);\n*count += 1;"),
+                            options: &[
+                                "Inserts `0` only if `key` is missing, and returns a mutable reference (`&mut V`) to the value",
+                                "Always overwrites `key` with `0`",
+                                "Panics if `key` already exists",
+                                "Removes `key` if its value is `0`",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "The Entry API avoids double lookups and makes counting/grouping patterns both concise and fast.",
+                        hint: "Notice how `*count += 1` works right afterward.",
+                    },
+                    Exercise {
+                        id: "bc-1-3",
+                        prompt: "Using `v[99]` on a 3-element `Vec` returns `None`.",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: Some("let v = vec![1, 2, 3];\nlet x = v[99];"),
+                            answer: false,
+                        },
+                        explanation: "Indexing with `v[99]` panics at runtime when out of bounds. Use `v.get(99)` to receive `Option<&T>` (`None`).",
+                        hint: "Compare `v[i]` with `v.get(i)`.",
+                    },
+                ],
+            },
+            Lesson {
+                id: "bc-2",
+                track_id: "book-collections",
+                title: "Generics, Traits & Lifetimes",
+                subtitle: "Zero-cost abstraction & 'a",
+                concept_note: "Generics compile into concrete specialized code (monomorphization), so they're just as fast as hand-written types. Traits define shared interfaces, and lifetimes (`'a`) prove returned references never dangle.",
+                concept_code: Some("fn notify(item: &(impl Summary + std::fmt::Display)) {\n    println!(\"{item}: {}\", item.summarize());\n}"),
+                xp_reward: 40,
+                gem_reward: 18,
+                exercises: vec![
+                    Exercise {
+                        id: "bc-2-1",
+                        prompt: "Diagnose the missing lifetime specifier error.",
+                        kind: ExerciseKind::ErrorDiagnosis {
+                            error_code: "E0106",
+                            diagnostic: "error[E0106]: missing lifetime specifier\n  --> src/lib.rs:1:33\n   |\n1  | fn longest(x: &str, y: &str) -> &str {\n   |               ----     ----     ^ expected named lifetime parameter",
+                            options: &[
+                                "Add `'a` to tie the returned `&'a str` lifetime to both input references",
+                                "Change `&str` to `usize`",
+                                "Mark the function `async`",
+                                "Delete the return type",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "Because the function returns either `x` or `y`, the compiler cannot guess which input borrow the return value derives from without `'a`.",
+                        hint: "This is the most famous lifetime example in The Book!",
+                    },
+                    Exercise {
+                        id: "bc-2-2",
+                        prompt: "Order the tokens to write a generic function constrained by `Ord`.",
+                        kind: ExerciseKind::TokenOrder {
+                            instruction: "Build the signature:",
+                            tokens: &["-> T", "(a: T, b: T)", "fn max_of<T: Ord>"],
+                            correct_order: &[2, 1, 0],
+                            join_with: " ",
+                        },
+                        explanation: "`<T: Ord>` constrains the generic type `T` to types that define a total ordering.",
+                        hint: "Function name + generic bound first.",
+                    },
+                    Exercise {
+                        id: "bc-2-3",
+                        prompt: "Do lifetime annotations (`'a`) extend how long a value actually lives at runtime?",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: None,
+                            answer: false,
+                        },
+                        explanation: "Lifetimes are purely descriptive constraints for the borrow checker. They have zero runtime representation and never alter drop timing.",
+                        hint: "Think about Rust's zero-cost abstractions.",
+                    },
+                ],
+            },
+            Lesson {
+                id: "bc-3",
+                track_id: "book-collections",
+                title: "Automated Testing",
+                subtitle: "#[test], assert_eq! & should_panic",
+                concept_note: "Rust ships with a built-in test runner (`cargo test`). Unit tests live alongside your code inside `#[cfg(test)] mod tests`, while integration tests live in the `tests/` directory.",
+                concept_code: Some("#[cfg(test)]\nmod tests {\n    #[test]\n    fn adds_correctly() {\n        assert_eq!(2 + 2, 4);\n    }\n}"),
+                xp_reward: 30,
+                gem_reward: 12,
+                exercises: vec![
+                    Exercise {
+                        id: "bc-3-1",
+                        prompt: "Which attribute marks a test function expected to panic?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "#[test]\n#[___]\nfn rejects_negative() { panic!(\"nope\"); }",
+                            answers: &["should_panic"],
+                            bank: &["should_panic", "expect_err", "allow_panic", "catch_unwind"],
+                        },
+                        explanation: "`#[should_panic]` passes only if the test panics; you can even add `expected = \"...\"` to match the panic message.",
+                        hint: "Two words joined by underscore.",
+                    },
+                    Exercise {
+                        id: "bc-3-2",
+                        prompt: "Which macro checks equality and prints both values on failure?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: None,
+                            options: &[
+                                "assert_eq!(left, right)",
+                                "check!(left == right)",
+                                "verify_equal!(left, right)",
+                                "expect!(left, right)",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "`assert_eq!` requires both sides to implement `PartialEq` and `Debug` so failures show helpful diffs.",
+                        hint: "Starts with `assert_`.",
+                    },
+                    Exercise {
+                        id: "bc-3-3",
+                        prompt: "What does `#[cfg(test)]` ensure about the `tests` module?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: None,
+                            options: &[
+                                "It is only compiled for `cargo test`, not regular `cargo build` / `cargo run` builds",
+                                "It runs automatically on every `cargo run`",
+                                "It executes tests in a separate OS process per line",
+                                "It disables borrow checking inside tests",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "Conditional compilation keeps test dependencies and test code out of your final release binary.",
+                        hint: "Think about binary size in `cargo build --release`.",
+                    },
+                ],
+            },
+        ],
+    }
+}
+
+fn book_concurrency_pointers() -> Track {
+    Track {
+        id: "book-concurrency",
+        pillar: Pillar::GetStarted,
+        title: "The Book: Iterators, Pointers & Async",
+        short_title: "Concurrency",
+        icon: "⚡",
+        source_name: "The Rust Programming Language (Ch. 13–17)",
+        source_url: "https://doc.rust-lang.org/book/ch16-00-concurrency.html",
+        description: "Closures, lazy iterators, smart pointers (Box, Rc, Arc, RefCell), fearless threads, channels, Mutex, and async/await.",
+        guidebook: Guidebook {
+            summary: "Rust's type system brings *fearless concurrency*: `Send` allows transferring ownership across threads, `Sync` allows sharing references across threads, and `Arc<Mutex<T>>` shares mutable state safely.",
+            key_points: &[
+                "Iterators are lazy—nothing runs until a consumer like `.collect()`, `.sum()`, or `.for_each()` is called.",
+                "`Box<T>` heap-allocates; `Rc<T>` is single-threaded reference counting; `Arc<T>` is atomic/thread-safe.",
+                "`RefCell<T>` moves borrow checking to runtime (single thread); `Mutex<T>` locks across threads.",
+                "Channels (`std::sync::mpsc::channel`) enable message passing between threads.",
+                "`async fn` returns a lazy `Future` that only runs when `.await`ed on an executor.",
+            ],
+            example_code: "use std::sync::{Arc, Mutex};\nuse std::thread;\nlet counter = Arc::new(Mutex::new(0));\nlet c = Arc::clone(&counter);\nlet handle = thread::spawn(move || {\n    *c.lock().unwrap() += 1;\n});\nhandle.join().unwrap();",
+            rustup_tip: "Rust's iterators compile down to loops just as fast as hand-written indexing!",
+        },
+        lessons: vec![
+            Lesson {
+                id: "bp-1",
+                track_id: "book-concurrency",
+                title: "Closures & Lazy Iterators",
+                subtitle: "move closures, map, filter & collect",
+                concept_note: "Closures (`|x| x + 1`) capture variables from their environment automatically. Combined with lazy iterators (`.filter()`, `.map()`, `.fold()`), they let you express complex data pipelines cleanly with zero extra allocations.",
+                concept_code: Some("let evens: Vec<i32> = (1..=10)\n    .filter(|n| n % 2 == 0)\n    .map(|n| n * n)\n    .collect();"),
+                xp_reward: 35,
+                gem_reward: 15,
+                exercises: vec![
+                    Exercise {
+                        id: "bp-1-1",
+                        prompt: "Nothing executes in `nums.iter().map(|x| x * 2);` unless you attach a consuming adapter like `.collect()`.",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: Some("let _it = vec![1, 2, 3].iter().map(|x| x * 2);"),
+                            answer: true,
+                        },
+                        explanation: "Iterators in Rust are lazy! Without a consumer (`.collect()`, `.sum()`, `.for_each()`, or a `for` loop), the closure never runs.",
+                        hint: "Think about what rustc warns about unused `Map` values.",
+                    },
+                    Exercise {
+                        id: "bp-1-2",
+                        prompt: "Which keyword forces a closure to take ownership of captured variables (common with `thread::spawn`)?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let data = vec![1, 2, 3];\nstd::thread::spawn(___ || println!(\"{data:?}\"));",
+                            answers: &["move"],
+                            bank: &["move", "own", "copy", "ref", "async"],
+                        },
+                        explanation: "Spawned threads may outlive the current stack frame, so `move` transfers ownership of `data` into the closure.",
+                        hint: "Four letters; opposite of borrowing.",
+                    },
+                    Exercise {
+                        id: "bp-1-3",
+                        prompt: "Order the iterator chain to sum squares of numbers > 0.",
+                        kind: ExerciseKind::TokenOrder {
+                            instruction: "Assemble the pipeline:",
+                            tokens: &[".sum();", ".filter(|&&x| x > 0)", ".map(|&x| x * x)", "nums.iter()"],
+                            correct_order: &[3, 1, 2, 0],
+                            join_with: "",
+                        },
+                        explanation: "Start with `.iter()`, narrow with `.filter(...)`, transform with `.map(...)`, and consume with `.sum()`.",
+                        hint: "Filter before mapping and summing.",
+                    },
+                ],
+            },
+            Lesson {
+                id: "bp-2",
+                track_id: "book-concurrency",
+                title: "Smart Pointers & Fearless Threads",
+                subtitle: "Box, Rc, Arc, Mutex & channels",
+                concept_note: "Pick the exact smart pointer you need: `Box<T>` for single ownership on the heap, `Rc<T>` for shared ownership on one thread, `Arc<T>` across threads, and wrap in `Mutex<T>` when threads need to mutate shared data.",
+                concept_code: Some("let shared = std::sync::Arc::new(std::sync::Mutex::new(vec![]));\nlet handle = std::sync::Arc::clone(&shared);"),
+                xp_reward: 40,
+                gem_reward: 18,
+                exercises: vec![
+                    Exercise {
+                        id: "bp-2-1",
+                        prompt: "Why can't you send an `Rc<T>` across threads with `thread::spawn`?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: None,
+                            options: &[
+                                "`Rc<T>` uses a non-atomic reference count and does not implement `Send`",
+                                "`Rc<T>` can only store integers",
+                                "Threads cannot allocate on the heap",
+                                "`Rc<T>` only works inside `async fn`",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "Updating a non-atomic count from two threads would be a data race! Rust rejects it at compile time—use `Arc<T>` instead.",
+                        hint: "What does the `A` in `Arc<T>` stand for?",
+                    },
+                    Exercise {
+                        id: "bp-2-2",
+                        prompt: "Fill in the standard library pairing for shared mutable state across threads.",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let state = ___::<Mutex<i32>>::new(Mutex::new(0));",
+                            answers: &["Arc"],
+                            bank: &["Arc", "Rc", "Box", "Cell", "Cow"],
+                        },
+                        explanation: "`Arc<Mutex<T>>` is the idiomatic thread-safe twin of `Rc<RefCell<T>>`.",
+                        hint: "Atomic Reference Counted.",
+                    },
+                    Exercise {
+                        id: "bp-2-3",
+                        prompt: "Spot the line that causes `Rc` to fail compiling in a spawned thread.",
+                        kind: ExerciseKind::SpotTheLine {
+                            lines: &[
+                                "use std::rc::Rc;",
+                                "use std::thread;",
+                                "fn main() {",
+                                "    let r = Rc::new(5);",
+                                "    thread::spawn(move || println!(\"{r}\"));",
+                                "}",
+                            ],
+                            correct_line: 4,
+                            compiler_note: "error[E0277]: `Rc<i32>` cannot be sent between threads safely",
+                        },
+                        explanation: "`thread::spawn` requires the closure to be `Send`, which fails because `r` is an `Rc<i32>`.",
+                        hint: "Which line sends `r` to another thread?",
+                    },
+                ],
+            },
+            Lesson {
+                id: "bp-3",
+                track_id: "book-concurrency",
+                title: "Async & Await Basics",
+                subtitle: "Futures, laziness & executors",
+                concept_note: "In Rust, calling an `async fn` does NOT start running it right away—it returns a `Future` that does nothing until polled by an async runtime (like Tokio, smol, or embassy) via `.await`.",
+                concept_code: Some("async fn fetch_title() -> String {\n    let body = get_page().await;\n    parse_title(&body)\n}"),
+                xp_reward: 35,
+                gem_reward: 15,
+                exercises: vec![
+                    Exercise {
+                        id: "bp-3-1",
+                        prompt: "What happens if you call an `async fn` without `.await`ing or spawning it?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: Some("async fn work() { println!(\"done!\"); }\nfn main() { let _f = work(); }"),
+                            options: &[
+                                "Nothing prints — Rust futures are lazy and must be polled",
+                                "It spawns on a built-in global thread pool immediately",
+                                "It blocks the main thread until finished",
+                                "It causes a runtime panic",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "Unlike JavaScript Promises (eager), Rust futures are cold/lazy — just like Python `async def` coroutines! The compiler even emits an `unused_must_use` warning if you drop a future without `.await`ing it.",
+                        hint: "Remember: Rust has no built-in async runtime in `std`.",
+                    },
+                    Exercise {
+                        id: "bp-3-2",
+                        prompt: "Complete the postfix keyword that suspends until the future resolves.",
+                        kind: ExerciseKind::FillBlank {
+                            template: "let response = client.get(url).___;",
+                            answers: &["await"],
+                            bank: &["await", "yield", "join", "wait", "poll"],
+                        },
+                        explanation: "Rust uses postfix `.await` syntax so chaining operations like `fetch().await?.text().await?` reads naturally left-to-right.",
+                        hint: "Postfix keyword right after the dot.",
+                    },
+                    Exercise {
+                        id: "bp-3-3",
+                        prompt: "Rust's standard library includes a built-in multi-threaded async executor.",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: None,
+                            answer: false,
+                        },
+                        explanation: "`std` defines the `Future` trait and `async`/`await` syntax, while runtimes are provided by ecosystem crates like Tokio, smol, or embassy.",
+                        hint: "Think about embedded `no_std` vs server workloads.",
+                    },
+                ],
+            },
+        ],
+    }
+}
+
+fn rust_by_example() -> Track {
+    Track {
+        id: "rust-by-example",
+        pillar: Pillar::GetStarted,
+        title: "Rust by Example",
+        short_title: "By Example",
+        icon: "🧪",
+        source_name: "Rust by Example (RBE)",
+        source_url: "https://doc.rust-lang.org/rust-by-example/",
+        description: "Learn directly through concise runnable code: formatted print, From/Into, derive attributes, macro_rules!, and casting.",
+        guidebook: Guidebook {
+            summary: "RBE keeps prose short and lets code speak. Memorize the everyday idioms: `println!(\"{x:?}\")`, `#[derive(Debug, Clone)]`, `From`/`Into`, and declarative `macro_rules!`.",
+            key_points: &[
+                "`{}` uses `Display`; `{:?}` uses `Debug`; `{:#?}` pretty-prints `Debug`.",
+                "Implementing `From<A> for B` automatically gives you `Into<B> for A`.",
+                "`#[derive(...)]` auto-generates traits like `Debug`, `Clone`, `PartialEq`, `Default`.",
+                "`macro_rules!` matches syntactic fragments like `$x:expr`, `$t:ty`, `$i:ident`.",
+                "Explicit casting uses `as`, e.g. `let x = 65u8 as char;` (for infallible numeric/char casts).",
+            ],
+            example_code: "macro_rules! say_hello {\n    ($name:expr) => {\n        println!(\"Hello, {}!\", $name);\n    };\n}\nfn main() { say_hello!(\"Rust\"); }",
+            rustup_tip: "Run `rustup doc --rust-by-example` to browse every RBE snippet offline.",
+        },
+        lessons: vec![
+            Lesson {
+                id: "rbe-1",
+                track_id: "rust-by-example",
+                title: "Formatted Print & Debug",
+                subtitle: "Display, Debug & pretty print",
+                concept_note: "Every Rust type can print nicely once you know format specifiers: `{}` (`Display`), `{:?}` (`Debug`), `{:#?}` (pretty `Debug`), `{:x}` (hex), and `{:b}` (binary)!",
+                concept_code: Some("#[derive(Debug)]\nstruct Point { x: i32, y: i32 }\nprintln!(\"{:#?}\", Point { x: 3, y: 4 });"),
+                xp_reward: 25,
+                gem_reward: 10,
+                exercises: vec![
+                    Exercise {
+                        id: "rbe-1-1",
+                        prompt: "Which format placeholder prints a value using its `Debug` implementation?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "println!(\"{___}\", vec![1, 2, 3]);",
+                            answers: &[":?"],
+                            bank: &[":?", "d", "s", ":f", "debug"],
+                        },
+                        explanation: "`{:?}` invokes `std::fmt::Debug`, and `{:#?}` formats it nicely across multiple indented lines.",
+                        hint: "Colon followed by question mark.",
+                    },
+                    Exercise {
+                        id: "rbe-1-2",
+                        prompt: "What attribute auto-implements `Debug` for a custom struct?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: Some("struct Crab { name: String }"),
+                            options: &[
+                                "#[derive(Debug)]",
+                                "#[implement(Debug)]",
+                                "#[auto(Debug)]",
+                                "#[debug_trait]",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "`#[derive(Debug)]` generates a `Debug` impl provided every field also implements `Debug`.",
+                        hint: "Starts with `#[derive(`.",
+                    },
+                    Exercise {
+                        id: "rbe-1-3",
+                        prompt: "What does `println!(\"{:b}\", 10);` output?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: None,
+                            options: &["1010", "a", "12", "10.0"],
+                            correct_index: 0,
+                        },
+                        explanation: "`:b` formats integers in binary (base 2). Decimal 10 is `1010` in binary.",
+                        hint: "`b` stands for binary.",
+                    },
+                ],
+            },
+            Lesson {
+                id: "rbe-2",
+                track_id: "rust-by-example",
+                title: "Conversions: From, Into & TryFrom",
+                subtitle: "Idiomatic type conversion traits",
+                concept_note: "Prefer implementing `From<T>` over `Into<U>` because the standard library gives you a blanket `Into` implementation for free! For fallible conversions, implement `TryFrom<T>` which returns `Result`.",
+                concept_code: Some("struct Even(i32);\nimpl TryFrom<i32> for Even {\n    type Error = &'static str;\n    fn try_from(n: i32) -> Result<Self, Self::Error> {\n        if n % 2 == 0 { Ok(Even(n)) } else { Err(\"odd!\") }\n    }\n}"),
+                xp_reward: 30,
+                gem_reward: 12,
+                exercises: vec![
+                    Exercise {
+                        id: "rbe-2-1",
+                        prompt: "When you implement `From<Foo> for Bar`, Rust automatically implements `Into<Bar> for Foo`.",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: None,
+                            answer: true,
+                        },
+                        explanation: "Yes! `core::convert` defines a blanket impl `impl<T, U: From<T>> Into<U> for T`.",
+                        hint: "Always prefer implementing `From`!",
+                    },
+                    Exercise {
+                        id: "rbe-2-2",
+                        prompt: "Which trait should you implement when a conversion might fail (e.g. negative -> PositiveNumber)?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "impl ___<i32> for PositiveNumber { /* returns Result */ }",
+                            answers: &["TryFrom"],
+                            bank: &["TryFrom", "From", "Cast", "As", "Parse"],
+                        },
+                        explanation: "`TryFrom` returns `Result<Self, Self::Error>` and automatically grants `TryInto`.",
+                        hint: "Like `From`, prefixed with `Try`.",
+                    },
+                    Exercise {
+                        id: "rbe-2-3",
+                        prompt: "Arrange the tokens to parse a string slice into an `i32` with turbofish syntax.",
+                        kind: ExerciseKind::TokenOrder {
+                            instruction: "Build the expression:",
+                            tokens: &["\"42\"", ".unwrap();", ".parse::<i32>()", "let n = "],
+                            correct_order: &[3, 0, 2, 1],
+                            join_with: "",
+                        },
+                        explanation: "The turbofish `::<i32>` tells `.parse()` which target type implementing `FromStr` to parse into.",
+                        hint: "`let n =` + string literal + `.parse::<i32>()` + `.unwrap();`.",
+                    },
+                ],
+            },
+            Lesson {
+                id: "rbe-3",
+                track_id: "rust-by-example",
+                title: "Declarative Macros (macro_rules!)",
+                subtitle: "Fragment designators & repetition",
+                concept_note: "Macros operate on Rust's syntax tree at compile time—think of `vec![1, 2, 3]`, which accepts any number of arguments! Fragment designators specify what syntactic element a metavariable matches (`expr`, `ident`, `ty`, `stmt`, `tt`).",
+                concept_code: Some("macro_rules! my_vec {\n    ( $( $x:expr ),* ) => {\n        {\n            let mut v = Vec::new();\n            $( v.push($x); )*\n            v\n        }\n    };\n}"),
+                xp_reward: 35,
+                gem_reward: 15,
+                exercises: vec![
+                    Exercise {
+                        id: "rbe-3-1",
+                        prompt: "In `macro_rules!`, which fragment designator matches any Rust expression?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "macro_rules! double { ($x:___) => { $x * 2 }; }",
+                            answers: &["expr"],
+                            bank: &["expr", "val", "ident", "ty", "block"],
+                        },
+                        explanation: "`expr` matches expressions, `ident` matches identifiers, `ty` matches types, and `tt` matches any token tree.",
+                        hint: "Short for expression.",
+                    },
+                    Exercise {
+                        id: "rbe-3-2",
+                        prompt: "What does `$( $x:expr ),*` match?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: None,
+                            options: &[
+                                "Zero or more comma-separated expressions",
+                                "Exactly one expression",
+                                "One or more semicolon-separated statements",
+                                "A pointer to an expression",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "Just like regex, `*` means zero or more, `+` means one or more, and `?` means optional.",
+                        hint: "Think about regex quantifiers.",
+                    },
+                    Exercise {
+                        id: "rbe-3-3",
+                        prompt: "Rust declarative macros (`macro_rules!`) are expanded at compile time, not runtime.",
+                        kind: ExerciseKind::TrueFalse {
+                            statement_code: None,
+                            answer: true,
+                        },
+                        explanation: "All Rust macros run during compilation before type checking finishes, producing normal zero-cost Rust code.",
+                        hint: "Macros generate AST tokens for `rustc`.",
+                    },
+                ],
+            },
+        ],
+    }
+}
+
+fn rustlings_workout() -> Track {
+    Track {
+        id: "rustlings",
+        pillar: Pillar::GetStarted,
+        title: "Rustlings Workout",
+        short_title: "Rustlings",
+        icon: "💪",
+        source_name: "Rustlings Course",
+        source_url: "https://github.com/rust-lang/rustlings/",
+        description: "Compiler-driven mini-drills! Set up the toolchain and fix tiny broken snippets just like the official Rustlings CLI.",
+        guidebook: Guidebook {
+            summary: "Rustlings teaches Rust by handing you small broken programs and letting `rustc` guide you to the fix. Read every compiler message—it usually tells you the exact solution!",
+            key_points: &[
+                "Install the Rust toolchain using `rustup`, which manages `rustc`, `cargo`, and `clippy`.",
+                "Run `cargo install rustlings` and `rustlings init` to start the official CLI course locally.",
+                "Read compiler errors from top to bottom—fixing the first error often clears cascading ones.",
+                "Use `cargo check` for super-fast type checking without writing a binary.",
+                "Use `cargo clippy` for idiomatic Rust suggestions beyond compiler errors.",
+            ],
+            example_code: "// Typical Rustlings prompt: make me compile!\nfn main() {\n    let mut x = 5;\n    println!(\"x has the value {x}\");\n    x = 3; // fixed by adding `mut` above!\n    println!(\"x has the value {x}\");\n}",
+            rustup_tip: "In Rustlings, `rustlings` watches your files and re-runs `rustc` on every save!",
+        },
+        lessons: vec![
+            Lesson {
+                id: "rl-1",
+                track_id: "rustlings",
+                title: "Toolchain Setup Drill",
+                subtitle: "rustup, cargo & rustlings init",
+                concept_note: "Before writing Rust locally, you install `rustup`. It manages compiler channels (`stable`, `beta`, `nightly`), targets, and tools like `cargo`, `rustfmt`, and `clippy`.",
+                concept_code: Some("rustup update\ncargo check\ncargo clippy\ncargo fmt"),
+                xp_reward: 25,
+                gem_reward: 10,
+                exercises: vec![
+                    Exercise {
+                        id: "rl-1-1",
+                        prompt: "Which tool installs and switches between Rust compiler versions (`stable`, `nightly`)?",
+                        kind: ExerciseKind::FillBlank {
+                            template: "___ update stable",
+                            answers: &["rustup"],
+                            bank: &["rustup", "cargo", "rustc", "rustdoc", "crates"],
+                        },
+                        explanation: "`rustup` is Rust's toolchain manager. `cargo` builds projects; `rustc` is the compiler itself.",
+                        hint: "The official installer mentioned on rust-lang.org.",
+                    },
+                    Exercise {
+                        id: "rl-1-2",
+                        prompt: "Which Cargo command verifies your code compiles without wasting time emitting an executable?",
+                        kind: ExerciseKind::MultipleChoice {
+                            code: None,
+                            options: &["cargo check", "cargo run", "cargo publish", "cargo doc"],
+                            correct_index: 0,
+                        },
+                        explanation: "`cargo check` skips codegen/linking so feedback during editing is dramatically faster.",
+                        hint: "Just checks types and borrows.",
+                    },
+                    Exercise {
+                        id: "rl-1-3",
+                        prompt: "Arrange the commands to install and initialize Rustlings locally.",
+                        kind: ExerciseKind::TokenOrder {
+                            instruction: "Order the workflow:",
+                            tokens: &["rustlings", "cd rustlings", "rustlings init", "cargo install rustlings"],
+                            correct_order: &[3, 2, 1, 0],
+                            join_with: "\n",
+                        },
+                        explanation: "Install the CLI with Cargo, initialize the exercise workspace, then launch the interactive watcher.",
+                        hint: "Install → init → run.",
+                    },
+                ],
+            },
+            Lesson {
+                id: "rl-2",
+                track_id: "rustlings",
+                title: "Fix-It: Move & Mutability",
+                subtitle: "Real Rustlings-style compiler drills",
+                concept_note: "Welcome to the classic Rustlings experience: inspect broken snippets and pick the exact bug line or fix!",
+                concept_code: None,
+                xp_reward: 35,
+                gem_reward: 15,
+                exercises: vec![
+                    Exercise {
+                        id: "rl-2-1",
+                        prompt: "Rustlings drill! Click the line causing the compiler error:",
+                        kind: ExerciseKind::SpotTheLine {
+                            lines: &[
+                                "fn fill_vec(mut vec: Vec<i32>) -> Vec<i32> {",
+                                "    vec.push(88);",
+                                "    vec",
+                                "}",
+                                "fn main() {",
+                                "    let vec0 = vec![22, 44];",
+                                "    let vec1 = fill_vec(vec0);",
+                                "    println!(\"{vec0:?} -> {vec1:?}\");",
+                                "}",
+                            ],
+                            correct_line: 7,
+                            compiler_note: "error[E0382]: borrow of moved value: `vec0`",
+                        },
+                        explanation: "`fill_vec(vec0)` moves ownership of `vec0`. Fix it by passing `vec0.clone()` or borrowing.",
+                        hint: "Which line reuses `vec0` after it was moved?",
+                    },
+                    Exercise {
+                        id: "rl-2-2",
+                        prompt: "Make me compile! Fill in the missing keyword so `num` can be reassigned.",
+                        kind: ExerciseKind::FillBlank {
+                            template: "fn main() {\n    let x = 5;\n    let x = \"five\"; // OK\n    let ___ num = 1;\n    num = 2;\n}",
+                            answers: &["mut"],
+                            bank: &["mut", "let", "ref", "static", "pub"],
+                        },
+                        explanation: "Reassigning without `let` mutates the existing binding, which requires `mut`.",
+                        hint: "Three-letter keyword for mutable bindings.",
+                    },
+                    Exercise {
+                        id: "rl-2-3",
+                        prompt: "Rustlings drill! Why does this function fail to compile?",
+                        kind: ExerciseKind::ErrorDiagnosis {
+                            error_code: "E0596",
+                            diagnostic: "error[E0596]: cannot borrow `x` as mutable, as it is not declared as mutable\n  --> src/main.rs:2:5\n   |\n1  | let x = vec![1, 2];\n2  | x.push(3);\n   | ^ cannot borrow as mutable",
+                            options: &[
+                                "Declare `let mut x = vec![1, 2];`",
+                                "Change `vec!` to `array!`",
+                                "Add `unsafe` around `x.push(3)`",
+                                "Use `x.push(&3)` instead",
+                            ],
+                            correct_index: 0,
+                        },
+                        explanation: "`Vec::push` takes `&mut self`, so the binding `x` must be declared mutable.",
+                        hint: "The compiler says `x` is not declared as mutable.",
+                    },
+                ],
+            },
+        ],
+    }
+}

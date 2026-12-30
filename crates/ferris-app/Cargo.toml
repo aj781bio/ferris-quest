@@ -1,0 +1,31 @@
+[package]
+name = "ferris-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Cross-platform gamified desktop GUI for FerrisQuest powered by egui/eframe"
+
+[features]
+default = []
+editor = []
+demo = []
+
+[[bin]]
+name = "ferris-quest"
+path = "src/main.rs"
+
+[dependencies]
+ferris-core = { path = "../ferris-core" }
+eframe = { workspace = true, default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "glow",
+    "links",
+    "system_fonts",
+    "wayland",
+    "x11",
+] }
+egui.workspace = true
